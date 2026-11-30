@@ -1,17 +1,19 @@
 {
-  "lastUpdated": "2026-11-01T04:40:29.311307+00:00",
-  "nextScheduledUpdate": "2026-11-01",
-  "updateFrequency": "quarterly",
+  "lastUpdated": "2026-11-30T14:33:40.607883+00:00",
+  "nextScheduledUpdate": "2026-12-07",
+  "updateFrequency": "weekly",
   "sources": {
     "celestrak_gp": "https://celestrak.org/NORAD/elements/gp.php",
     "celestrak_satcat": "https://celestrak.org/pub/satcat.csv"
   },
   "objectCounts": {
-    "activeSatellites": 16848,
-    "debris": 2676,
-    "satcatTotal": 71228,
-    "satcatPayloads": 28200,
-    "satcatRocketBodies": 6920,
-    "satcatDebris": 35943
+    "activeSatellites": 16925,
+    "debris": 2694,
+    "specialTargets": 12,
+    "inOrbitEarth": 35290,
+    "satcatTotal": 71472,
+    "satcatPayloads": 28458,
+    "satcatRocketBodies": 6935,
+    "satcatDebris": 35961
   }
 }

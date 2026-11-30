@@ -417,11 +417,15 @@ export class UIManager {
     this._setText(this.elements.detailCospar, 'detailCospar', obj.OBJECT_ID || 'N/A');
     this._setText(this.elements.detailOwner, 'detailOwner', obj.owner || 'Unknown');
     this._setText(this.elements.detailLaunch, 'detailLaunch', obj.launchDate || 'N/A');
-    this._setText(this.elements.detailRcs, 'detailRcs', obj.rcsSize || 'N/A');
+    const rcsText = obj.rcsM2 !== null && obj.rcsM2 !== undefined
+      ? `${obj.rcsSize} (${obj.rcsM2} m²)`
+      : (obj.rcsSize || 'UNK');
+    this._setText(this.elements.detailRcs, 'detailRcs', rcsText);
     const opsLabel = obj.opsStatus === '+' ? 'Operational'
       : (obj.opsStatus === '-' ? 'Non-operational'
       : (obj.opsStatus === 'P' ? 'Partially Op' : 'Unknown'));
-    this._setText(this.elements.detailStatus, 'detailStatus', opsLabel);
+    const orbitSourceTag = obj.hasRealGP ? 'Real GP' : 'Est. SATCAT';
+    this._setText(this.elements.detailStatus, 'detailStatus', `${opsLabel} · ${orbitSourceTag}`);
 
     // Orbit
     const inc = obj.INCLINATION !== undefined ? `${Number(obj.INCLINATION).toFixed(2)}°` : 'N/A';

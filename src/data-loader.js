@@ -1,4 +1,4 @@
-import { computeApogeePerigee, RE_WGS84 } from './physics/orbital-utils.js';
+import { computeApogeePerigee, classifyRcs, RE_WGS84 } from './physics/orbital-utils.js';
 
 export class DataLoader {
     constructor() {
@@ -80,14 +80,16 @@ export class DataLoader {
             ? String(this.metadata.lastUpdated).replace(/\+00:00$/, 'Z')
             : new Date().toISOString();
 
-        // 1. Collect all in-orbit NORAD IDs from SATCAT + GP
+        // 1. Collect genuine Earth-orbiting NORAD IDs from SATCAT + GP
         const inOrbitIds = new Set();
 
         if (satcat && typeof satcat === 'object') {
             for (const [noradId, satcatData] of Object.entries(satcat)) {
-                if (satcatData && !satcatData.decayDate) {
-                    inOrbitIds.add(noradId);
-                }
+                if (!satcatData || satcatData.decayDate) continue;
+                // Exclude heliocentric, lunar, Martian, landed, or impacted objects
+                if (satcatData.orbitCenter && satcatData.orbitCenter !== 'EA') continue;
+                if (satcatData.orbitType && satcatData.orbitType !== 'ORB') continue;
+                inOrbitIds.add(noradId);
             }
         }
 
@@ -104,12 +106,16 @@ export class DataLoader {
             // Parse numeric apogee/perigee from SATCAT when present
             const satApo = parseFloat(satcatData.apo);
             const satPeri = parseFloat(satcatData.peri);
+            const satPeriod = parseFloat(satcatData.period);
 
             // If object lacks explicit SGP4 GP record, synthesize OMM elements from SATCAT metadata
             if (!gpItem) {
+                // Skip uncatalogued / non-Earth phantoms that lack basic orbital parameters
+                if (!Number.isFinite(satPeriod) || satPeriod <= 0) {
+                    continue;
+                }
                 const intId = parseInt(strId, 10) || 1;
-                const period = parseFloat(satcatData.period) || 95.0;
-                const mm = (period > 0) ? (1440.0 / period) : 15.0;
+                const mm = 1440.0 / satPeriod;
                 const incl = parseFloat(satcatData.incl) || 51.6;
                 const apo = Number.isFinite(satApo) ? satApo : 500;
                 const peri = Number.isFinite(satPeri) ? satPeri : 500;
@@ -144,6 +150,8 @@ export class DataLoader {
                 peri = derived.peri;
             }
 
+            const { rcsSize, rcsM2 } = classifyRcs(satcatData.rcs, satcatData.rcsM2);
+
             const obj = {
                 ...gpItem,
                 apo,
@@ -153,7 +161,8 @@ export class DataLoader {
                 opsStatus: satcatData.ops || 'UNK',
                 owner: satcatData.owner || 'UNK',
                 launchDate: satcatData.launchDate || 'UNK',
-                rcsSize: satcatData.rcs || 'UNK'
+                rcsSize,
+                rcsM2
             };
 
             // Categorization per SATCAT type and operational status

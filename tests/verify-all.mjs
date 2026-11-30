@@ -400,3 +400,93 @@ test('KesslerSimulator maintains zero sibling collisions & bounded per-frame rat
   assert.ok(sim.particles.length <= sim.maxParticles, 'Particle count stayed within maxParticles cap');
 });
 
+// =========================================================================
+// 8. DB Quality: RCS Parsing, Earth-Orbit Filtering, and Alpha-5 6-Digit NORAD TLE
+// =========================================================================
+test('DataLoader classifies numeric RCS (m^2) into SMALL/MEDIUM/LARGE and filters non-Earth/non-orbit objects', () => {
+  const loader = new DataLoader();
+  loader.metadata = { lastUpdated: '2026-11-30T00:00:00Z' };
+  const satcat = {
+    '25544': { name: 'ISS (ZARYA)', type: 'PAY', ops: '+', rcs: '402.8', period: '92.9', incl: '51.6', apo: '422', peri: '416', orbitCenter: 'EA', orbitType: 'ORB', decayDate: '' },
+    '40001': { name: 'MED-SAT', type: 'PAY', ops: '+', rcs: '0.45', period: '95.0', incl: '53.0', apo: '550', peri: '545', orbitCenter: 'EA', orbitType: 'ORB', decayDate: '' },
+    '40002': { name: 'TINY-DEB', type: 'DEB', ops: '', rcs: '0.02', period: '95.0', incl: '53.0', apo: '550', peri: '545', orbitCenter: 'EA', orbitType: 'ORB', decayDate: '' },
+    '99001': { name: 'VOYAGER 1', type: 'PAY', ops: '+', rcs: '10.0', period: '', incl: '', apo: '', peri: '', orbitCenter: 'SU', orbitType: 'ORB', decayDate: '' },
+    '99002': { name: 'MOON LANDER', type: 'PAY', ops: '-', rcs: '5.0', period: '', incl: '', apo: '', peri: '', orbitCenter: 'MO', orbitType: 'LAND', decayDate: '' }
+  };
+
+  loader.processData([], [], satcat);
+
+  // Non-Earth / non-orbit objects (Voyager, Moon Lander) MUST be filtered out!
+  assert.equal(loader.getByNoradId(99001), undefined, 'Heliocentric object (orbitCenter=SU) must be excluded');
+  assert.equal(loader.getByNoradId(99002), undefined, 'Lunar lander (orbitCenter=MO, orbitType=LAND) must be excluded');
+  assert.equal(loader.getObjects().length, 3, 'Only Earth-orbiting objects should remain');
+
+  // Numeric RCS must map to NASA/Space-Track tiers: <0.1 SMALL, 0.1..1.0 MEDIUM, >=1.0 LARGE
+  assert.equal(loader.getByNoradId(25544).rcsSize, 'LARGE');
+  assert.equal(loader.getByNoradId(25544).rcsM2, 402.8);
+  assert.equal(loader.getByNoradId(40001).rcsSize, 'MEDIUM');
+  assert.equal(loader.getByNoradId(40002).rcsSize, 'SMALL');
+});
+
+test('orbital-utils ommToTLE supports Alpha-5 encoding for 6-digit NORAD IDs (100000..339999)', async () => {
+  const { ommToTLE, encodeAlpha5Norad } = await import('../src/physics/orbital-utils.js');
+  assert.equal(typeof encodeAlpha5Norad, 'function', 'Must export encodeAlpha5Norad');
+  assert.equal(encodeAlpha5Norad(25544), '25544');
+  assert.equal(encodeAlpha5Norad(100000), 'A0000');
+  assert.equal(encodeAlpha5Norad(180005), 'J0005'); // Skips 'I'
+  assert.equal(encodeAlpha5Norad(230001), 'P0001'); // Skips 'O'
+  assert.equal(encodeAlpha5Norad(339999), 'Z9999');
+
+  const tle = ommToTLE({
+    NORAD_CAT_ID: 270001,
+    EPOCH: '2026-11-30T00:00:00Z',
+    MEAN_MOTION: 15.1,
+    ECCENTRICITY: 0.001,
+    INCLINATION: 53.0,
+    RA_OF_ASC_NODE: 10,
+    ARG_OF_PERICENTER: 20,
+    MEAN_ANOMALY: 30,
+    BSTAR: 0.0001
+  });
+  assert.ok(tle !== null, '6-digit NORAD ID must produce a valid Alpha-5 TLE instead of returning null');
+  assert.ok(tle.line1.startsWith('1 T0001U'), `Expected Alpha-5 T0001 in line1, got ${tle.line1.slice(0, 10)}`);
+  assert.ok(tle.line2.startsWith('2 T0001 '), `Expected Alpha-5 T0001 in line2, got ${tle.line2.slice(0, 10)}`);
+});
+
+// =========================================================================
+// 9. Live DB Integrity & All 16 Curated Scenarios Verification
+// =========================================================================
+test('All 16 curated scenarios in debris-panel.js exist in live DB with real GP, valid TLE, and accurate RCS catalog', async () => {
+  const fs = await import('node:fs');
+  const { ommToTLE } = await import('../src/physics/orbital-utils.js');
+
+  const panelSrc = fs.readFileSync(new URL('../src/input/debris-panel.js', import.meta.url), 'utf8');
+  const noradMatches = [...panelSrc.matchAll(/norad:\s*'(\d+)'/g)].map(m => m[1]);
+  assert.equal(noradMatches.length, 16, `Expected 16 curated scenarios, found ${noradMatches.length}`);
+
+  const loader = new DataLoader();
+  loader.metadata = JSON.parse(fs.readFileSync(new URL('../data/metadata.json', import.meta.url), 'utf8'));
+  const gpActive = JSON.parse(fs.readFileSync(new URL('../data/gp-active.json', import.meta.url), 'utf8'));
+  const gpDebris = JSON.parse(fs.readFileSync(new URL('../data/gp-debris.json', import.meta.url), 'utf8'));
+  const satcatOrbit = JSON.parse(fs.readFileSync(new URL('../data/satcat-orbit.json', import.meta.url), 'utf8'));
+  loader.processData(gpActive, gpDebris, satcatOrbit);
+
+  const objs = loader.getObjects();
+  assert.ok(objs.length > 30000, `Expected >30,000 Earth-orbit objects, got ${objs.length}`);
+
+  const classifiedRcsCount = objs.filter(o => o.rcsSize !== 'UNK').length;
+  assert.ok(classifiedRcsCount > 10000, `Expected >10,000 objects with classified RCS, got ${classifiedRcsCount}`);
+
+  // Verify every single scenario target exists, is in-orbit, has REAL GP, and builds a valid TLE
+  for (const norad of noradMatches) {
+    const idx = loader.getIndexByNoradId(norad);
+    assert.ok(idx !== -1, `Scenario target NORAD #${norad} is missing or decayed from live DB`);
+    const obj = objs[idx];
+    assert.equal(obj.hasRealGP, true, `Scenario target #${norad} (${obj.OBJECT_NAME}) must have real CelesTrak GP`);
+    assert.ok(ommToTLE(obj) !== null, `Scenario target #${norad} must produce a valid TLE`);
+    assert.ok(Number.isFinite(obj.apo) && Number.isFinite(obj.peri), `Scenario target #${norad} must have numeric apo/peri`);
+  }
+});
+
+
+

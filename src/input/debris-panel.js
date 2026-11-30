@@ -15,124 +15,212 @@ export class DebrisInputPanel {
 
     this.scenarios = [
       {
+        id: 'hst-starlink-mega',
+        title: '허블(HST) 11톤 × 스타링크 470km 정면 교차',
+        subtitle: 'Hubble vs 470km Starlink Mega-Shell (2026 #1 Hotspot)',
+        norad: '20580',
+        name: 'HST',
+        alt: '469 km',
+        incl: '28.5°',
+        mass: 11110,
+        frags: 180,
+        risk: 'EXTREME',
+        desc: '2026년 최대 밀집 고도대(450~490km, 12,441기 밀집) 한복판을 28.5° 경사각으로 교차하는 11톤 허블 우주망원경 폭발. 8,673개 교차 궤도면으로 최강 연쇄 반응이 발생합니다.'
+      },
+      {
+        id: 'starlink-480-peak',
+        title: '스타링크 483km 초대형 쉘 도미노 연쇄',
+        subtitle: 'Starlink 43° Lower Mega-Shell (12,640 Neighbors)',
+        norad: '54820',
+        name: 'STARLINK-5382',
+        alt: '483 km',
+        incl: '43.0°',
+        mass: 800,
+        frags: 140,
+        risk: 'EXTREME',
+        desc: '현재 지구 궤도에서 가장 붐비는 450~500km 스타링크 핵심 쉘(±40km 내 12,640기) 내부 폭발. 인접 위성망 전체로 도미노 충돌이 확산됩니다.'
+      },
+      {
         id: 'cosmos-iridium',
-        title: '2009 코스모스-이리듐 충돌 재현',
+        title: '2009 코스모스-이리듐 극궤도 충돌 재현',
         subtitle: 'Cosmos 2251 / Iridium 33 Collision',
         norad: '22675',
         name: 'COSMOS 2251',
-        alt: '780 km',
+        alt: '781 km',
         incl: '74.0°',
         mass: 900,
-        frags: 120,
-        desc: '2009년 인류 역사상 최초의 위성 간 초고속 정면 충돌. 극궤도 780km 밀집대에서 폭발하여 수백 개의 연쇄 파편 고리를 형성합니다.'
-      },
-      {
-        id: 'envisat',
-        title: '엔비샛 8.2톤 메가 데브리스 재앙',
-        subtitle: 'ENVISAT Mega-Debris Disaster',
-        norad: '27386',
-        name: 'ENVISAT',
-        alt: '765 km',
-        incl: '98.4°',
-        mass: 8200,
-        frags: 180,
-        desc: '유럽우주국(ESA)의 8.2톤짜리 초대형 폐위성. 98.4° 태양동기궤도(SSO) 중심부에서 폭발 시 전 세계 지구관측 위성망에 연쇄 충돌을 유발합니다.'
+        frags: 130,
+        risk: 'EXTREME',
+        desc: '인류 최초의 위성 간 초고속 정면 충돌 재현. 780km 극궤도 파편 밀집대(±40km 내 8,487기, 교차면 5,728기)에서 폭발하여 광범위한 파편 고리를 형성합니다.'
       },
       {
         id: 'fengyun',
-        title: '2007 펑윈-1C ASAT 미사일 요격',
-        subtitle: 'Fengyun-1C ASAT Strike',
+        title: '2007 펑윈-1C 800km ASAT 파편 폭풍',
+        subtitle: 'Fengyun-1C ASAT Strike (800km SSO)',
         norad: '25730',
         name: 'FENGYUN 1C',
-        alt: '850 km',
+        alt: '800 km',
         incl: '98.9°',
         mass: 950,
         frags: 140,
-        desc: '2007년 중국의 위성 요격 시험 재현. LEO 최다 파편 밀집 고도대(850km)에서 광범위한 연쇄 파편 구름을 생성합니다.'
+        risk: 'EXTREME',
+        desc: '중국 ASAT 위성 요격 재현. LEO 최다 파편 밀집 고도대(800km, ±40km 내 8,354기)에서 수십 년간 잔류하는 연쇄 파편 구름을 생성합니다.'
       },
       {
-        id: 'starlink-cascade',
-        title: '스타링크 550km 쉘 연쇄 충돌',
-        subtitle: 'Starlink Mega-Constellation Shell',
-        norad: '44714',
-        name: 'STARLINK-1008',
-        alt: '550 km',
-        incl: '53.0°',
-        mass: 260,
-        frags: 110,
-        desc: '6,000기 이상이 밀집된 550km 고도(53° 경사각) 스타링크 쉘에서 폭발 발생 시 인접 위성들로 번져나가는 도미노 연쇄 반응입니다.'
+        id: 'sl16-sso-805',
+        title: 'SL-16 거대 9톤 로켓 × 805km SSO 급소 타격',
+        subtitle: 'SL-16 Zenit-2 R/B in 805km SSO Bad Neighborhood',
+        norad: '25400',
+        name: 'SL-16 R/B',
+        alt: '805 km',
+        incl: '98.9°',
+        mass: 9000,
+        frags: 170,
+        risk: 'EXTREME',
+        desc: 'NASA/ESA가 지목한 최악의 "Bad Neighborhood" 805km 태양동기궤도(8,257기 밀집)의 9톤 제니트 로켓 상단부 폭발 시나리오입니다.'
       },
       {
-        id: 'cosmos-1408',
-        title: '2021 코스모스-1408 요격 파편 폭풍',
-        subtitle: 'Cosmos 1408 ASAT Debris Storm',
-        norad: '13552',
-        name: 'COSMOS 1408',
-        alt: '480 km',
-        incl: '82.5°',
-        mass: 1750,
-        frags: 130,
-        desc: '2021년 러시아 ASAT 미사일 폭발 재현. 저궤도 480km에서 폭발하여 아래쪽 ISS(420km) 궤도선으로 비처럼 쏟아지는 파편 폭풍을 재현합니다.'
+        id: 'cosmos2515-sso-starlink',
+        title: '코스모스 2515 (541km SSO) × 스타링크 수직 절단',
+        subtitle: '98° Polar SSO Slicing 53° Mega-Constellation',
+        norad: '41394',
+        name: 'COSMOS 2515',
+        alt: '541 km',
+        incl: '98.0°',
+        mass: 2400,
+        frags: 150,
+        risk: 'HIGH',
+        desc: '98° 태양동기 극궤도 대형 위성(5.6m²)이 540km 스타링크/저궤도 군집망(교차면 5,683기)을 상대속도 13km/s 이상으로 수직 관통 폭발합니다.'
+      },
+      {
+        id: 'envisat',
+        title: '엔비샛 8.2톤 메가 데브리스 SSO 재앙',
+        subtitle: 'ENVISAT 8.2t Mega-Debris Disaster (Real GP)',
+        norad: '27386',
+        name: 'ENVISAT',
+        alt: '762 km',
+        incl: '98.4°',
+        mass: 8200,
+        frags: 180,
+        risk: 'EXTREME',
+        desc: '유럽우주국(ESA)의 8.2톤(18.6m²) 초대형 폐위성. 762km SSO 중심부(7,125기 밀집)에서 폭발 시 전 세계 지구관측 위성망에 연쇄 충돌을 유발합니다.'
       },
       {
         id: 'sl16-rocket',
-        title: 'SL-16 거대 로켓 9톤 상단부 폭발',
-        subtitle: 'SL-16 Zenit-2 Rocket Body Blast',
+        title: 'SL-16 로켓 9톤 상단부 836km 폭발',
+        subtitle: 'SL-16 Zenit-2 R/B (71° Crossing 840km Shell)',
         norad: '22220',
         name: 'SL-16 R/B',
-        alt: '840 km',
+        alt: '836 km',
         incl: '71.0°',
         mass: 9000,
         frags: 160,
-        desc: '소련 시절 버려진 9톤 중량의 거대 2단 로켓 동체. 잔여 연료 유증기 폭발로 수백 개의 거대 고속 파편을 방출합니다.'
-      },
-      {
-        id: 'oneweb',
-        title: '원웹 극궤도 통신망 글로벌 교란',
-        subtitle: 'OneWeb Polar Constellation Blast',
-        norad: '44057',
-        name: 'ONEWEB-0012',
-        alt: '1,200 km',
-        incl: '87.9°',
-        mass: 150,
-        frags: 90,
-        desc: '87.9° 고위도 극궤도 1,200km에서 운용 중인 글로벌 광대역 위성망의 연쇄 붕괴 시나리오입니다.'
-      },
-      {
-        id: 'iss-crossfire',
-        title: 'ISS 국제우주정거장 궤도 참사',
-        subtitle: 'ISS Orbital Breakup Catastrophe',
-        norad: '25544',
-        name: 'ISS (ZARYA)',
-        alt: '420 km',
-        incl: '51.6°',
-        mass: 420000,
-        frags: 200,
-        desc: '420톤급 유인 우주정거장 420km 고도에서 발생하는 catastrophic breakup 극단적 시나리오입니다.'
-      },
-      {
-        id: 'intelsat-geo',
-        title: '인텔샛 정지궤도 하이웨이 폭발',
-        subtitle: 'Intelsat GEO Highway Explosion',
-        norad: '26824',
-        name: 'INTELSAT 901',
-        alt: '35,786 km',
-        incl: '1.4°',
-        mass: 4700,
-        frags: 120,
-        desc: '전 세계 방송/통신 위성들이 한 줄로 늘어선 정지궤도(GEO) 적도 벨트에서의 폭발로 인한 고속도로 연쇄 폐쇄를 시뮬레이션합니다.'
+        risk: 'HIGH',
+        desc: '71° 경사각의 9톤(12.8m²) 거대 2단 로켓 동체가 840km대 98° SSO 위성군(교차면 5,700기)과 사선 교차하며 수백 개의 고속 파편을 방출합니다.'
       },
       {
         id: 'iridium-constellation',
-        title: '이리듐 극궤도 군집망 연쇄 타격',
-        subtitle: 'Iridium Constellation Chain Reaction',
+        title: '이리듐 33 극궤도 775km 군집망 연쇄 타격',
+        subtitle: 'Iridium Polar Constellation Chain Reaction',
         norad: '24946',
         name: 'IRIDIUM 33',
         alt: '775 km',
         incl: '86.4°',
         mass: 680,
+        frags: 120,
+        risk: 'HIGH',
+        desc: '남북극을 가로지르는 86.4° 극궤도(7,722기 밀집) 이리듐 위성망 교차점에서 발생하는 연쇄 충돌 시나리오입니다.'
+      },
+      {
+        id: 'iss-crossfire',
+        title: 'ISS 국제우주정거장 418km 궤도 참사',
+        subtitle: 'ISS (420t / 399m²) Orbital Breakup Catastrophe',
+        norad: '25544',
+        name: 'ISS (ZARYA)',
+        alt: '418 km',
+        incl: '51.6°',
+        mass: 420000,
+        frags: 200,
+        risk: 'HIGH',
+        desc: '420톤급(399m²) 유인 우주정거장 418km 고도(±40km 내 6,106기, 상부 스타링크 쉘 인접)에서의 극단적 파괴 시나리오입니다.'
+      },
+      {
+        id: 'qianfan-rocket-graveyard',
+        title: '치엔판(G60) 1,046km × 1,000km 로켓 무덤',
+        subtitle: 'Qianfan Polar Shell & 1,000km R/B Graveyard',
+        norad: '60379',
+        name: 'QIANFAN-1',
+        alt: '1,046 km',
+        incl: '89.0°',
+        mass: 300,
+        frags: 130,
+        risk: 'HIGH',
+        desc: '2026년 신규 배치 중인 중국 치엔판(G60) 89° 극궤도 군집망이 253개 대형 폐위성·로켓이 밀집한 1,000km 무덤 구역(5,365기)을 관통합니다.'
+      },
+      {
+        id: 'kuiper-630-shell',
+        title: '아마존 카이퍼(Kuiper) 630km 신흥 군집 쉘',
+        subtitle: 'Amazon Kuiper 630km Constellation Shell',
+        norad: '63724',
+        name: 'KUIPER-00008',
+        alt: '630 km',
+        incl: '51.9°',
+        mass: 600,
+        frags: 120,
+        risk: 'HIGH',
+        desc: '2026년 급성장 중인 630km 아마존 카이퍼 군집망(±40km 내 4,790기, 교차면 3,408기)과 650km대 SSO 위성군 간 연쇄 충돌 시나리오입니다.'
+      },
+      {
+        id: 'oneweb',
+        title: '원웹 1,200km 극궤도 통신망 글로벌 교란',
+        subtitle: 'OneWeb Polar Constellation Blast',
+        norad: '44057',
+        name: 'ONEWEB-0012',
+        alt: '1,198 km',
+        incl: '87.9°',
+        mass: 150,
         frags: 110,
-        desc: '남북극을 가로지르는 6개 궤도면 66기의 이리듐 위성망 교차점에서 발생하는 연쇄 충돌 시나리오입니다.'
+        risk: 'HIGH',
+        desc: '87.9° 고위도 극궤도 1,198km(4,533기 밀집, 대기항력이 거의 없어 파편이 수천 년 잔류) 광대역 위성망의 연쇄 붕괴 시나리오입니다.'
+      },
+      {
+        id: 'tiangong-css',
+        title: '중국 톈궁 우주정거장(CSS) 389km 저궤도 위기',
+        subtitle: 'Tiangong Space Station (Tianhe Core Module)',
+        norad: '48274',
+        name: 'CSS (TIANHE)',
+        alt: '389 km',
+        incl: '41.5°',
+        mass: 66000,
+        frags: 150,
+        risk: 'MEDIUM',
+        desc: '66톤급 톈궁 우주정거장이 389km 저궤도(2,847기)에서 파편화되며 강하 위성군과 교차하고 다수의 대기권 재돌입 화구를 발생시킵니다.'
+      },
+      {
+        id: 'gps-meo-shell',
+        title: 'GPS 항법위성(MEO) 20,182km 궤도 교란',
+        subtitle: 'NAVSTAR GPS MEO Navigation Belt Disruption',
+        norad: '40534',
+        name: 'NAVSTAR 73 (USA 260)',
+        alt: '20,182 km',
+        incl: '53.1°',
+        mass: 1630,
+        frags: 120,
+        risk: 'MEDIUM',
+        desc: '전 세계 GPS·갈릴레오·글로나스 항법 위성(30.7m² 대형 위성, MEO 2,121기 교차)이 운용되는 중궤도 20,182km 쉘에서의 영구 파편대 형성입니다.'
+      },
+      {
+        id: 'intelsat-geo',
+        title: '인텔샛 901 정지궤도(GEO) 하이웨이 폭발',
+        subtitle: 'Intelsat 901 GEO Belt Explosion (Real GP)',
+        norad: '26824',
+        name: 'INTELSAT 901 (IS-901)',
+        alt: '36,199 km',
+        incl: '1.7°',
+        mass: 4700,
+        frags: 120,
+        risk: 'MEDIUM',
+        desc: '전 세계 방송/통신 위성 1,045기가 한 줄로 늘어선 정지궤도(GEO) 적도 벨트에서 4.7톤 대형 위성(16m²)이 폭발하여 궤도 슬롯을 폐쇄합니다.'
       }
     ];
 
@@ -216,6 +304,7 @@ export class DebrisInputPanel {
           <span class="sc-chip chip-cyan">🎯 ${sc.name} (#${sc.norad})</span>
           <span class="sc-chip chip-amber">📡 ${sc.alt} | ${sc.incl}</span>
           <span class="sc-chip chip-purple">⚖️ ${sc.mass.toLocaleString()} kg</span>
+          ${sc.risk ? `<span class="sc-chip chip-risk-${sc.risk.toLowerCase()}">🔥 ${sc.risk}</span>` : ''}
         </div>
         <p class="sc-desc">${sc.desc}</p>
         <button class="btn btn-sm btn-danger btn-run-scenario" data-norad="${sc.norad}" data-frags="${sc.frags}" data-mass="${sc.mass}">
@@ -251,15 +340,15 @@ export class DebrisInputPanel {
 
       <!-- Mode Tabs -->
       <div class="sim-tabs">
-        <button class="sim-tab active" data-tab="scenarios">📚 케슬러 시나리오 10선</button>
+        <button class="sim-tab active" data-tab="scenarios">📚 케슬러 시나리오 16선</button>
         <button class="sim-tab" data-tab="numerical">🚀 수치 발사 &amp; 프리셋</button>
         <button class="sim-tab" data-tab="drag">🎯 마우스 드래그 발사</button>
         <button class="sim-tab" data-tab="explode">💥 수동 위성 폭발</button>
       </div>
 
-      <!-- Tab 1: 10 Curated Kessler Scenarios -->
+      <!-- Tab 1: 16 Verified Real-GP Kessler Scenarios -->
       <div id="tab-content-scenarios" class="sim-tab-content active">
-        <p class="sim-help-text">연쇄 폭발(Cascade Collision)이 발생하는 역사적/고밀도 궤도 시나리오를 원클릭으로 실행합니다.</p>
+        <p class="sim-help-text">2026년 최신 CelesTrak 실측 GP 궤도 기반으로 검증된 고밀도 케슬러 연쇄 충돌 시나리오 16종을 원클릭 실행합니다.</p>
         <div class="scenarios-grid">
           ${scenarioCardsHTML}
         </div>

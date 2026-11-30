@@ -72,7 +72,7 @@ export class OrbitRenderer {
     for (let i = 0; i < this.objects.length; i++) {
       const omm = this.objects[i];
       if (!omm || !omm.NORAD_CAT_ID) continue;
-      if (omm.NORAD_CAT_ID > 99999) continue;
+      if (omm.NORAD_CAT_ID > 339999) continue; // Alpha-5 TLE upper limit
 
       const tle = ommToTLE(omm);
       if (!tle) continue;

@@ -67,17 +67,66 @@ export function formatTLESci(val) {
   return `${sign}${mantStr}${expSign}${expStr}`;
 }
 
+// Alpha-5 prefix alphabet (skips 'I' and 'O' per USSPACECOM / Space-Track Alpha-5 spec)
+const ALPHA5_PREFIX = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // 24 letters -> indices 10..33 (100000..339999)
+
+/**
+ * Encodes a NORAD catalog ID (1..339999) into a 5-character TLE identifier.
+ * IDs 1..99999 use zero-padded digits; IDs 100000..339999 use USSPACECOM Alpha-5 encoding.
+ */
+export function encodeAlpha5Norad(catNum) {
+  const n = Math.floor(Number(catNum));
+  if (!Number.isFinite(n) || n <= 0 || n > 339999) return null;
+  if (n <= 99999) {
+    return String(n).padStart(5, '0');
+  }
+  const prefixIdx = Math.floor(n / 10000) - 10;
+  if (prefixIdx < 0 || prefixIdx >= ALPHA5_PREFIX.length) return null;
+  const suffix = String(n % 10000).padStart(4, '0');
+  return `${ALPHA5_PREFIX[prefixIdx]}${suffix}`;
+}
+
+/**
+ * Classifies RCS (numeric m^2 or legacy tier string) into standardized
+ * Space-Track/NASA size tiers: SMALL (<0.1 m^2), MEDIUM (0.1..1.0 m^2), LARGE (>=1.0 m^2).
+ */
+export function classifyRcs(rawRcs, rawRcsM2 = null) {
+  let rcsM2 = Number.isFinite(Number(rawRcsM2)) && rawRcsM2 !== null && rawRcsM2 !== ''
+    ? Number(rawRcsM2)
+    : null;
+
+  if (typeof rawRcs === 'string') {
+    const trimmed = rawRcs.trim().toUpperCase();
+    if (trimmed === 'LARGE' || trimmed === 'MEDIUM' || trimmed === 'SMALL') {
+      return { rcsSize: trimmed, rcsM2 };
+    }
+    if (trimmed !== '' && trimmed !== 'UNK') {
+      const parsed = Number(trimmed);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        rcsM2 = parsed;
+      }
+    }
+  } else if (typeof rawRcs === 'number' && Number.isFinite(rawRcs) && rawRcs > 0) {
+    rcsM2 = rawRcs;
+  }
+
+  if (rcsM2 !== null && rcsM2 > 0) {
+    const rcsSize = rcsM2 >= 1.0 ? 'LARGE' : (rcsM2 >= 0.1 ? 'MEDIUM' : 'SMALL');
+    return { rcsSize, rcsM2 };
+  }
+  return { rcsSize: 'UNK', rcsM2: null };
+}
+
 /**
  * Converts a CelesTrak OMM JSON record to a valid two-line element (TLE) pair
- * consumable by satellite.twoline2satrec().
+ * consumable by satellite.twoline2satrec() (supports 5-digit and Alpha-5 6-digit NORAD IDs).
  */
 export function ommToTLE(omm) {
   try {
     if (!omm || !omm.NORAD_CAT_ID) return null;
-    const catNum = Number(omm.NORAD_CAT_ID);
-    if (!Number.isFinite(catNum) || catNum <= 0 || catNum > 99999) return null;
+    const catId = encodeAlpha5Norad(omm.NORAD_CAT_ID);
+    if (!catId) return null;
 
-    const catId = String(Math.floor(catNum)).padStart(5, '0');
     const cls = (omm.CLASSIFICATION_TYPE || 'U').charAt(0);
 
     // International Designator from OBJECT_ID (e.g., "1998-067A")

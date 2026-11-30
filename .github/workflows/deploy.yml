@@ -5,7 +5,7 @@ on:
     branches:
       - main
   workflow_run:
-    workflows: ["Monthly CelesTrak Data Auto-Update"]
+    workflows: ["Weekly CelesTrak Data Auto-Update"]
     types:
       - completed
   workflow_dispatch:
